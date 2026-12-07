@@ -24,7 +24,7 @@ if (/@workday\/canvas-kit/.test(contents)) {
 }
 
 // CVE-2026-140009: ws memory exhaustion, fixed in 8.23.0 / 7.5.14 / 6.2.7 / 5.2.8
-const vulnerableWs = [...contents.matchAll(/^"?ws@[^\n]*:\n\s+version "([^"]+)"/gm)].filter(
+const vulnerableWs = [...contents.matchAll(/^"?ws@[^\r\n]*:\r?\n\s+version "([^"]+)"/gm)].filter(
   ([, version]) => !semver.satisfies(version, '^8.23.0 || ~7.5.14 || ~6.2.7 || ~5.2.8')
 );
 
