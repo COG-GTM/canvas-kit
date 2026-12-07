@@ -20,3 +20,14 @@ if (/@workday\/canvas-kit/.test(contents)) {
   );
   process.exit(1);
 }
+
+// CVE-2026-140238: node-tar path traversal, fixed in tar 8.0.0
+const vulnerableTar = [...contents.matchAll(/^"?tar@[^\n]*:\n\s+version "(\d+)\.[^"]*"/gm)].filter(
+  ([, major]) => Number(major) < 8
+);
+if (vulnerableTar.length) {
+  console.error(
+    `This 'yarn.lock' file resolves 'tar' below 8.0.0, which is vulnerable to CVE-2026-140238 (path traversal). Keep the 'tar' entry in the root package.json "resolutions" at "^8.0.0" or later.`
+  );
+  process.exit(1);
+}
