@@ -24,12 +24,16 @@ if (/@workday\/canvas-kit/.test(contents)) {
 }
 
 // CVE-2026-140009: ws memory exhaustion, fixed in 8.23.0 / 7.5.14 / 6.2.7 / 5.2.8
-const vulnerableWs = [...contents.matchAll(/^"?ws@[^\r\n]*:\r?\n\s+version "([^"]+)"/gm)].filter(
-  ([, version]) => !semver.satisfies(version, '^8.23.0 || ~7.5.14 || ~6.2.7 || ~5.2.8')
-);
+const vulnerableWs = contents
+  .split(/\r?\n\s*\r?\n/)
+  .filter(entry => /^(?:[^\r\n]*,\s*)?"?(?:[^\s",]+@npm:)?ws@/.test(entry))
+  .map(entry => (entry.match(/^\s+version "([^"]+)"/m) || [])[1])
+  .filter(
+    version => version && !semver.satisfies(version, '^8.23.0 || ~7.5.14 || ~6.2.7 || ~5.2.8')
+  );
 
 if (vulnerableWs.length) {
-  const versions = vulnerableWs.map(([, version]) => version).join(', ');
+  const versions = vulnerableWs.join(', ');
   console.error(
     `This 'yarn.lock' file resolves 'ws' to a version vulnerable to CVE-2026-140009 (${versions}). Keep the 'ws' entry in the root package.json 'resolutions' at '^8.23.0' or later.`
   );
