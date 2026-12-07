@@ -177,9 +177,9 @@ Upon commit, [lint-staged](https://github.com/okonet/lint-staged) will run your 
 ## Getting Started Developing
 
 Prerequisites: Node 24 (the version in
-[`.nvmrc`](https://github.com/Workday/canvas-kit/blob/master/.nvmrc), for example via `nvm install`)
-and Yarn classic (1.x). Node does not include the `yarn` command by default; run `corepack enable`
-(or `npm install --global yarn`) to get it.
+[`.nvmrc`](https://github.com/Workday/canvas-kit/blob/master/.nvmrc), for example via
+`nvm install 24`) and Yarn classic (1.x). Node does not include the `yarn` command by default; run
+`corepack enable` to get it.
 
 1.  Clone the repository from your fork and run `yarn`
 2.  Run `yarn start` to start [Storybook](https://storybook.js.org/). Storybook opens your browser
@@ -193,7 +193,7 @@ and Yarn classic (1.x). Node does not include the `yarn` command by default; run
 2.  Enter in a module name and description
 3.  (optional) Add any required dependencies on other modules
 4.  (optional) If you added any extra dependencies, run `yarn`
-5.  Start Storybook `yarn start`
+5.  Start Storybook `yarn start` (`yarn start --no-open` on a machine without a desktop browser)
 6.  Navigate to [http://localhost:9001/](http://localhost:9001/) and find your new module's story
 7.  Begin editing your new React component in `modules/react/<MODULE_NAME>/index.ts`.
 
