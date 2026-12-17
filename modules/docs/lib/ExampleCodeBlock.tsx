@@ -76,7 +76,7 @@ const cardStencil = createStencil({
   },
 });
 
-export const ExampleCodeBlock = ({code}: any) => {
+export const ExampleCodeBlock = ({code}: {code: React.ElementType & {__RAW__?: string}}) => {
   const [isCodeDisplayed, setCodeDisplayed] = React.useState(false);
   const textInput = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
@@ -98,7 +98,7 @@ export const ExampleCodeBlock = ({code}: any) => {
   /**
    * `code` returns our examples. We need to rewrite them so that they export `Demo`.
    */
-  const handleExampleRewrite = (code: any) => {
+  const handleExampleRewrite = (code: string) => {
     return code
       .replace(/\bexport\s+const\s+(\w+)\s*=/, `export const Demo =`)
       .replace(/export default/, 'export const Demo =');
@@ -108,7 +108,7 @@ export const ExampleCodeBlock = ({code}: any) => {
     sdk.openProject(
       {
         files: {
-          'src/Demo.tsx': handleExampleRewrite(code.__RAW__),
+          'src/Demo.tsx': handleExampleRewrite(code.__RAW__!),
           'src/vite-env-d.ts': viteEnvFile,
           'src/App.tsx': appFile,
           'tsconfig.node.json': tsconfigNodeFile,
@@ -172,7 +172,7 @@ export const ExampleCodeBlock = ({code}: any) => {
                     boxSizing: 'border-box',
                     maxWidth: '100%',
                   }}
-                  children={code.__RAW__}
+                  children={code.__RAW__!}
                 />
               </div>
             )}

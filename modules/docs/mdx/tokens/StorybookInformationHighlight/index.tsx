@@ -9,13 +9,21 @@ export const StorybookInformationHighlight = ({
   link,
   linkText,
   isExternal,
-}: any) => {
+}: {
+  variant?: React.ComponentProps<typeof InformationHighlight>['variant'];
+  emphasis?: React.ComponentProps<typeof InformationHighlight>['emphasis'];
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  link?: string;
+  linkText?: React.ReactNode;
+  isExternal?: boolean;
+}) => {
   return (
     <InformationHighlight className="sb-unstyled" variant={variant} emphasis={emphasis}>
       <InformationHighlight.Icon />
       <InformationHighlight.Heading>{title}</InformationHighlight.Heading>
       <InformationHighlight.Body>{description}</InformationHighlight.Body>
-      <InformationHighlight.Link as={isExternal && ExternalHyperlink} href={link}>
+      <InformationHighlight.Link {...(isExternal ? {as: ExternalHyperlink} : {})} href={link}>
         {linkText}
       </InformationHighlight.Link>
     </InformationHighlight>

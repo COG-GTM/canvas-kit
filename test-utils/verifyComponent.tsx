@@ -16,14 +16,15 @@ import {vi} from 'vitest';
  *   // other tests
  * })
  */
-export function verifyComponent(
-  Component: React.ComponentType<any>,
+export function verifyComponent<P>(
+  Component: React.ComponentType<P>,
   {modelFn, props}: {modelFn?: Function; props: object}
 ) {
   describe(`verifyComponent "${Component.displayName}"`, () => {
+    const TestComponent = Component as React.ComponentType<Record<string, unknown>>;
     const Test = React.forwardRef(({...elemProps}: {as?: React.ElementType}, ref) => {
       const model = modelFn?.() || null;
-      return <Component model={model} ref={ref} {...props} {...elemProps} />;
+      return <TestComponent model={model} ref={ref} {...props} {...elemProps} />;
     });
 
     it('should forward the ref correctly', () => {
@@ -36,7 +37,7 @@ export function verifyComponent(
 
     it('should apply the as prop correctly', () => {
       // test various `as` props
-      const MyCustomComponent = ({children, ...props}: any) => {
+      const MyCustomComponent = ({children, ...props}: React.HTMLAttributes<HTMLElement>) => {
         return <article {...props}>{children}</article>;
       };
 

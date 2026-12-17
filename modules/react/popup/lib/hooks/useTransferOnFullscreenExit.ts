@@ -14,17 +14,14 @@ import {usePopupModel} from './usePopupModel';
  * Doing so would open the popup when the intention was to close it.
  */
 export const useTransferOnFullscreenExit = createElemPropsHook(usePopupModel)(model => {
-  const handler = React.useCallback(
-    (event: any) => {
-      if (!screenfull.isFullscreen && model.state.stackRef.current) {
-        PopupStack.transferToCurrentContext({
-          element: model.state.stackRef.current,
-          owner: model.state.targetRef.current!,
-        });
-      }
-    },
-    [model.state.stackRef, model.state.targetRef]
-  );
+  const handler = React.useCallback(() => {
+    if (!screenfull.isFullscreen && model.state.stackRef.current) {
+      PopupStack.transferToCurrentContext({
+        element: model.state.stackRef.current,
+        owner: model.state.targetRef.current!,
+      });
+    }
+  }, [model.state.stackRef, model.state.targetRef]);
 
   const visible = model.state.visibility !== 'hidden';
 

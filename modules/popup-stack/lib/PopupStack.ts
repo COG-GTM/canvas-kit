@@ -111,11 +111,11 @@ interface Stack {
  * @param obj Any object
  * @param path dot-notation path of a deep property
  */
-function get(obj: any, path: string): any {
+function get(obj: Record<string, unknown>, path: string): unknown {
   const parts = path.split('.');
   const first = parts.splice(0, 1)[0];
   if (parts.length && obj[first]) {
-    return get(obj[first], parts.join('.'));
+    return get(obj[first] as Record<string, unknown>, parts.join('.'));
   } else {
     return obj[first];
   }
@@ -127,14 +127,14 @@ function get(obj: any, path: string): any {
  * @param path dot-notation path of a deep property
  * @param value Any value
  */
-function set(obj: any, path: string, value: any): any {
+function set(obj: Record<string, unknown>, path: string, value: unknown): unknown {
   const parts = path.split('.');
   const first = parts.splice(0, 1)[0];
   if (parts.length) {
     if (obj[first] === undefined) {
       obj[first] = {};
     }
-    set(obj[first], parts.join('.'), value);
+    set(obj[first] as Record<string, unknown>, parts.join('.'), value);
   } else {
     obj[first] = value;
   }
@@ -142,7 +142,8 @@ function set(obj: any, path: string, value: any): any {
 }
 
 if (typeof window !== 'undefined') {
-  (window as any).workday = (window as any).workday || {};
+  const win = window as unknown as Record<string, unknown>;
+  win.workday = win.workday || {};
 }
 
 /**
@@ -151,9 +152,9 @@ if (typeof window !== 'undefined') {
  * environments without a `window` object, so it is safe to use in server-side rendering.
  * @param path Any dot-notation path
  */
-const getFromWindow = (path: string) => {
+const getFromWindow = <T>(path: string): T | undefined => {
   if (typeof window !== 'undefined') {
-    return get(window, path);
+    return get(window as unknown as Record<string, unknown>, path) as T | undefined;
   }
   return undefined;
 };
@@ -164,9 +165,9 @@ const getFromWindow = (path: string) => {
  * @param path dot-notation path of a deep property
  * @param value Any value
  */
-const setToWindow = (path: string, value: any) => {
+const setToWindow = (path: string, value: unknown) => {
   if (typeof window !== 'undefined') {
-    set(window, path, value);
+    set(window as unknown as Record<string, unknown>, path, value);
   }
 };
 
@@ -188,7 +189,7 @@ const getContainer = (stack: Stack, element?: HTMLElement): HTMLElement => {
 // We need to make sure only one stack is ever in use on the page - ever. If a stack is already
 // defined on the page, we need to use that one. Never, ever, ever change this variable name on
 // window
-const stack: Stack = getFromWindow('workday.__popupStack') || {
+const stack: Stack & {description?: string} = getFromWindow<Stack>('workday.__popupStack') || {
   description: 'Global popup stack from @workday/canvas-kit/popup-stack',
   container: el => el?.ownerDocument.body || document.body,
   items: [],
@@ -197,9 +198,10 @@ const stack: Stack = getFromWindow('workday.__popupStack') || {
 };
 setToWindow('workday.__popupStack', stack);
 
-const stacks: Stack[] = getFromWindow('workday.__popupStackOfStacks') || [stack];
+const stacks: Stack[] = getFromWindow<Stack[]>('workday.__popupStackOfStacks') || [stack];
 
-(stacks as any).description = 'Global stack of popup stacks from @workday/canvas-kit/popup-stack';
+(stacks as Stack[] & {description?: string}).description =
+  'Global stack of popup stacks from @workday/canvas-kit/popup-stack';
 setToWindow('workday.__popupStackOfStacks', stacks);
 
 function getTopStack() {

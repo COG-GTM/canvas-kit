@@ -41,7 +41,7 @@ export const breadcrumbsCurrentItemStencil = createStencil({
 });
 
 export const useBreadcrumbsItem = composeHooks(
-  createElemPropsHook(useBreadcrumbsModel)((_model: any, ref: any) => {
+  createElemPropsHook(useBreadcrumbsModel)((_model, ref) => {
     const {localRef} = useLocalRef(useForkRef(ref));
     let shouldShowTooltip = false;
     const refCurrent = localRef.current;
