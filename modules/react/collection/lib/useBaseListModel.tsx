@@ -47,7 +47,7 @@ export interface Item<T> {
 //   size: number;
 // }
 
-// TODO: Build an interface that allows representation of different collections. For example an array and a dynamically loaded dataset
+// Sketch of an interface that could represent different collections, for example an array or a dynamically loaded dataset.
 // class StaticCollection<T> implements Collection<T> {
 //   // eslint-disable-next-line no-empty-function
 //   private items: Item<T>[];

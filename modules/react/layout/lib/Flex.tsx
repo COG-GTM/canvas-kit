@@ -7,7 +7,7 @@ import {FlexStyleProps, flex} from './utils/flex';
 
 export type FlexProps = Omit<BoxProps, 'display'> & FlexStyleProps;
 
-// TODO: Update this to use the new styling approach.
+// Uses Emotion `styled` because Flex still supports the deprecated style props.
 const StyledFlex = styled(Box)<StyledType & FlexProps>(
   {
     display: 'flex',

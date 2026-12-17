@@ -144,7 +144,7 @@ function formatErrorMessage(pkgFile, errors) {
     .join('\n\n');
 }
 
-// TODO: Figure out why we need this.
+// Stories, examples and specs import their own package by name, which depcheck would otherwise report as missing.
 if (modulePath.endsWith('/modules/react')) {
   depCheckOptions.ignoreMatches.push('@workday/canvas-kit-react');
 } else if (modulePath.endsWith('/modules/labs-react')) {

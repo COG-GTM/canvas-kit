@@ -29,7 +29,7 @@ describe('slashImport', () => {
     'Updates namespaced import'
   );
 
-  // TODO: ADD HANDLING FOR @workday/canvas-kit-react source. Need to split imports
+  // Splitting a namespace import from the bundle is not supported (see addMappedNamespaceSpecifier), so this case stays disabled.
   // defineInlineTest(
   //   transform,
   //   {},
