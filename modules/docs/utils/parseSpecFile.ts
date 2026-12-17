@@ -104,15 +104,19 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
         it.skip = noop;
         it.only = noop;
 
-        vm.runInNewContext(contents, {
-          before: noop,
-          beforeEach: noop,
-          after: noop,
-          afterEach: noop,
-          describe,
-          context: describe,
-          it,
-        });
+        // Inherit host globals (e.g. `URLSearchParams`) so specs see the same globals as before
+        vm.runInNewContext(
+          contents,
+          Object.assign(Object.create(globalThis), {
+            before: noop,
+            beforeEach: noop,
+            after: noop,
+            afterEach: noop,
+            describe,
+            context: describe,
+            it,
+          })
+        );
 
         return {
           type: 'file',
