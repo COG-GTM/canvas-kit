@@ -1,4 +1,4 @@
-import {MemberExpression, Transform} from 'jscodeshift';
+import {Identifier, MemberExpression, Transform} from 'jscodeshift';
 
 import {addMissingImports, filterOutImports, getImports} from './utils';
 
@@ -91,9 +91,8 @@ const transform: Transform = (file, api) => {
         value.type === 'MemberExpression' &&
         value.property.type === 'Identifier' &&
         value.property.name === 'boxShadow' &&
-        value.object.type === 'MemberExpression' &&
-        value.object.object.type === 'Identifier' &&
-        checkImport(value.object.object.name)
+        (value.object as MemberExpression).object.type === 'Identifier' &&
+        checkImport(((value.object as MemberExpression).object as Identifier).name)
       );
     })
     .replaceWith(nodePath => {
