@@ -75,7 +75,7 @@ const addMappedNamespaceSpecifier = (
     return;
   }
 
-  // A namespace import from the bundle can't be split into slash imports, so it is reported and left unchanged.
+  // A namespace import from the bundle can't be split into slash imports, so it is reported and not mapped.
   if (source === '@workday/canvas-kit-react') {
     console.error(
       `Failed to split namespace import \`import * as ${specifierName} from ${source}\``
