@@ -42,7 +42,7 @@ const fadeIn = keyframes({
 });
 
 function getSpace(value?: string | number) {
-  // TODO (deprecated tokens): Revisit tokens after removal of style props
+  // Maps the deprecated space token names accepted by style props to system tokens.
   const spaceMap = {
     zero: system.legacy.gap.none,
     xxxs: system.legacy.gap.xs,

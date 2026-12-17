@@ -1,4 +1,4 @@
-// TODO: This file is needed until v11 is released. We only run lerna bump on support and master,
+// We only run lerna bump on support and master,
 // but not prerelease/major. Lerna pre-releases only update version strings on latest versions. This
 // file keeps the CSS packages up to date with the `lerna.json` version.
 import fs from 'node:fs/promises';
