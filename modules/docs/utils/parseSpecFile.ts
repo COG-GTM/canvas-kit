@@ -104,19 +104,30 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
         it.skip = noop;
         it.only = noop;
 
-        // Inherit host globals (e.g. `URLSearchParams`) so specs see the same globals as before
-        vm.runInNewContext(
-          contents,
-          Object.assign(Object.create(globalThis), {
-            before: noop,
-            beforeEach: noop,
-            after: noop,
-            afterEach: noop,
-            describe,
-            context: describe,
-            it,
-          })
+        const sandbox = vm.createContext({
+          before: noop,
+          beforeEach: noop,
+          after: noop,
+          afterEach: noop,
+          describe,
+          context: describe,
+          it,
+        });
+        // Expose host-only globals (e.g. `URLSearchParams`) while keeping the sandbox's own
+        // built-ins, so checks like `instanceof Array` still match array literals
+        const sandboxGlobals = new Set(
+          vm.runInContext('Object.getOwnPropertyNames(globalThis)', sandbox)
         );
+        for (const name of Object.getOwnPropertyNames(globalThis)) {
+          if (!sandboxGlobals.has(name)) {
+            Object.defineProperty(
+              sandbox,
+              name,
+              Object.getOwnPropertyDescriptor(globalThis, name)!
+            );
+          }
+        }
+        vm.runInContext(contents, sandbox);
 
         return {
           type: 'file',
