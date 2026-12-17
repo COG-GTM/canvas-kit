@@ -1,4 +1,4 @@
 declare module '@vitejs/plugin-react' {
-  const react: any;
+  const react: (options?: Record<string, unknown>) => import('vite').PluginOption;
   export default react;
 }

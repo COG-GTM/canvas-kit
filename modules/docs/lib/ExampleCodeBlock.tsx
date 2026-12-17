@@ -76,7 +76,7 @@ const cardStencil = createStencil({
   },
 });
 
-export const ExampleCodeBlock = ({code}: any) => {
+export const ExampleCodeBlock = ({code}: {code: React.ComponentType & {__RAW__: string}}) => {
   const [isCodeDisplayed, setCodeDisplayed] = React.useState(false);
   const textInput = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
@@ -98,7 +98,7 @@ export const ExampleCodeBlock = ({code}: any) => {
   /**
    * `code` returns our examples. We need to rewrite them so that they export `Demo`.
    */
-  const handleExampleRewrite = (code: any) => {
+  const handleExampleRewrite = (code: string) => {
     return code
       .replace(/\bexport\s+const\s+(\w+)\s*=/, `export const Demo =`)
       .replace(/export default/, 'export const Demo =');

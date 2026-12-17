@@ -47,7 +47,7 @@ export const ExternalHyperlinkStates = {
             ],
           })}
         >
-          {(props: any) => (
+          {props => (
             <Container blue={props.variant === 'inverse'}>
               <Subtext as="span" size="large" variant={props.variant}>
                 Here's a{' '}

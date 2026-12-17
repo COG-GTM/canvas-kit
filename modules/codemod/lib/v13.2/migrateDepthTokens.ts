@@ -1,8 +1,8 @@
-import {Transform} from 'jscodeshift';
+import {MemberExpression, Transform} from 'jscodeshift';
 
 import {addMissingImports, filterOutImports, getImports} from './utils';
 
-type DeclarationType = {[key: string]: any};
+type DeclarationType = {[key: string]: string};
 
 const canvasImportSources = [
   '@workday/canvas-kit-styling',
@@ -17,7 +17,7 @@ const transform: Transform = (file, api) => {
   const root = j(file.source);
 
   let importDeclaration: DeclarationType = {};
-  const checkImport = (value: any) => Object.keys(importDeclaration).includes(value);
+  const checkImport = (value: string) => Object.keys(importDeclaration).includes(value);
 
   root
     .find(j.ImportDeclaration, {
@@ -41,7 +41,8 @@ const transform: Transform = (file, api) => {
         },
         property: {
           type: (type: string) => type === 'NumericLiteral' || type === 'StringLiteral',
-          value: (value: any) => ['0', '1', '2', '3', '4', '5', '6'].includes(`${value}`),
+          value: (value: string | number) =>
+            ['0', '1', '2', '3', '4', '5', '6'].includes(`${value}`),
         },
       },
     })
@@ -85,10 +86,13 @@ const transform: Transform = (file, api) => {
     });
 
   root
-    .find(j.MemberExpression, (value: any) => {
+    .find(j.MemberExpression, (value: MemberExpression) => {
       return (
         value.type === 'MemberExpression' &&
+        value.property.type === 'Identifier' &&
         value.property.name === 'boxShadow' &&
+        value.object.type === 'MemberExpression' &&
+        value.object.object.type === 'Identifier' &&
         checkImport(value.object.object.name)
       );
     })
@@ -130,13 +134,14 @@ const transform: Transform = (file, api) => {
     });
 
   root
-    .find(j.MemberExpression, (value: any) => {
+    .find(j.MemberExpression, (value: MemberExpression) => {
       return (
         value.type === 'MemberExpression' &&
         ((value.object.type === 'MemberExpression' &&
           value.object.object.type === 'MemberExpression' &&
+          value.object.object.object.type === 'Identifier' &&
           checkImport(value.object.object.object.name)) ||
-          checkImport(value.object.name))
+          (value.object.type === 'Identifier' && checkImport(value.object.name)))
       );
     })
     .replaceWith(nodePath => {

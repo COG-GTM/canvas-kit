@@ -24,7 +24,12 @@ export const MDX = createComponent('div')({
  * Custom component that allows us to convert any `button` in JSDoc that contains a `[data-symbol]`
  * to a `<SymbolDialog>` component.
  */
-const Button = (props: any) => {
+const Button = (
+  props: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+    'data-symbol'?: string;
+    children?: string[];
+  }
+) => {
   const components = useMDXComponents();
   if (props['data-symbol'] !== undefined && props.children) {
     return (

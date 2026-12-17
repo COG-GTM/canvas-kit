@@ -91,7 +91,7 @@ export const haveAriaLabel = (text: string) => ($target: JQuery) => {
   }
 };
 
-function isKeyOf<T extends object>(obj: T, key: any): key is keyof T {
+function isKeyOf<T extends object>(obj: T, key: unknown): key is keyof T {
   return typeof key === 'string' && key in obj;
 }
 
@@ -104,7 +104,10 @@ Cypress.Commands.overwrite<'should', 'element'>(
     };
     // See if the expectation is a string and if it is a member of Jest's expect
     if (isKeyOf(customMatchers, expectation)) {
-      return (originalFn as any)(subject, customMatchers[expectation]);
+      return (originalFn as unknown as (...fnArgs: unknown[]) => ReturnType<typeof originalFn>)(
+        subject,
+        customMatchers[expectation]
+      );
     }
 
     return originalFn(subject, expectation, ...args);

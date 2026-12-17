@@ -1,4 +1,4 @@
-import {ASTPath, ImportDeclaration} from 'jscodeshift';
+import {ASTPath, Collection, ImportDeclaration, JSCodeshift} from 'jscodeshift';
 
 type ImportType = 'colors' | 'depth' | 'space' | 'type' | 'borderRadius';
 
@@ -10,7 +10,7 @@ const canvasImportSources = [
 ];
 
 export const filterOutImports = (
-  {root, j}: {root: any; j: any},
+  {root, j}: {root: Collection; j: JSCodeshift},
   nodePath: ASTPath<ImportDeclaration>,
   type: ImportType | ImportType[]
 ) => {
@@ -38,8 +38,8 @@ export const filterOutImports = (
       return (
         isInstanceExist ||
         !(
-          ((typeof type === 'string' && importedName.toLowerCase().includes(type as any)) ||
-            type.includes(importedName as any)) &&
+          ((typeof type === 'string' && importedName.toLowerCase().includes(type)) ||
+            (type as string | readonly string[]).includes(importedName)) &&
           typeof nodePath.value.source.value === 'string' &&
           canvasImportSources.includes(nodePath.value.source.value)
         )
