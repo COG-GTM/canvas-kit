@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import vm from 'node:vm';
 import typescript from 'typescript';
 
 export interface DescribeBlock {
@@ -22,9 +23,9 @@ export interface FileBlock {
 /**
  * Reads a spec file by getting the file contents as a string, passing through the TypeScript
  * transpiler, setting up custom `describe`, `it`, `beforeEach`, etc functions and runs the file
- * contents through `eval()` with those custom functions to extract out a JSON object representing
- * the structure of a Spec file. We use `eval` instead of an AST parser to handle meta coding like
- * `[a, b].forEach(() => { it('...') })`. Running the contents through a JavaScript context means
+ * contents in an isolated `node:vm` context with those custom functions to extract out a JSON
+ * object representing the structure of a Spec file. We run the code instead of an AST parser to
+ * handle meta coding like `[a, b].forEach(() => { it('...') })`. Running the contents through a JavaScript context means
  * the file contents can be extracted via any runtime tricks used in spec files.
  */
 export async function parseSpecFile(file: string): Promise<FileBlock | null> {
@@ -35,7 +36,7 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
       .then(contents => contents.toString())
       .then(contents =>
         // Strip imports before transpile. Use [\s\S] so multiline named imports are matched —
-        // otherwise typescript.transpile leaves `require(...)` calls that fail under eval.
+        // otherwise typescript.transpile leaves `require(...)` calls that fail in the sandbox.
         contents.replace(
           /import\s+([\s\S]+?)\s+from\s+['"][^'"]+['"];?/g,
           (_substr: string, imports: string) => {
@@ -74,16 +75,6 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
         // eslint-disable-next-line no-empty-function
         const noop = () => {};
 
-        // define for the eval()
-        // @ts-ignore
-        const before = noop;
-        // @ts-ignore
-        const beforeEach = noop;
-        // @ts-ignore
-        const after = noop;
-        // @ts-ignore
-        const afterEach = noop;
-
         const describe = (name: string, optionsOrCb: Function | Object, cb: Function | void) => {
           const childrenBefore = children;
           const obj: DescribeBlock = {
@@ -102,8 +93,6 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
         };
         describe.skip = noop;
         describe.only = noop;
-        // @ts-ignore
-        const context = describe;
 
         const it = (name: string) => {
           const obj: ItBlock = {
@@ -115,8 +104,15 @@ export async function parseSpecFile(file: string): Promise<FileBlock | null> {
         it.skip = noop;
         it.only = noop;
 
-        // eslint-disable-next-line no-eval
-        eval(contents);
+        vm.runInNewContext(contents, {
+          before: noop,
+          beforeEach: noop,
+          after: noop,
+          afterEach: noop,
+          describe,
+          context: describe,
+          it,
+        });
 
         return {
           type: 'file',
