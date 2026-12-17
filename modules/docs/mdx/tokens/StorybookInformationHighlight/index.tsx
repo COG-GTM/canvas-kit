@@ -23,7 +23,7 @@ export const StorybookInformationHighlight = ({
       <InformationHighlight.Icon />
       <InformationHighlight.Heading>{title}</InformationHighlight.Heading>
       <InformationHighlight.Body>{description}</InformationHighlight.Body>
-      <InformationHighlight.Link as={isExternal && ExternalHyperlink} href={link}>
+      <InformationHighlight.Link {...(isExternal ? {as: ExternalHyperlink} : {})} href={link}>
         {linkText}
       </InformationHighlight.Link>
     </InformationHighlight>
