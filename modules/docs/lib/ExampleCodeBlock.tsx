@@ -76,11 +76,7 @@ const cardStencil = createStencil({
   },
 });
 
-export const ExampleCodeBlock = ({
-  code,
-}: {
-  code: React.ComponentType<never> & {__RAW__?: string};
-}) => {
+export const ExampleCodeBlock = ({code}: {code: React.ElementType & {__RAW__?: string}}) => {
   const [isCodeDisplayed, setCodeDisplayed] = React.useState(false);
   const textInput = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
