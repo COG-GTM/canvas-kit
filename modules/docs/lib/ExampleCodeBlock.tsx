@@ -76,7 +76,7 @@ const cardStencil = createStencil({
   },
 });
 
-export const ExampleCodeBlock = ({code}: {code: React.ComponentType & {__RAW__: string}}) => {
+export const ExampleCodeBlock = ({code}: {code: React.ComponentType & {__RAW__?: string}}) => {
   const [isCodeDisplayed, setCodeDisplayed] = React.useState(false);
   const textInput = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
@@ -108,7 +108,7 @@ export const ExampleCodeBlock = ({code}: {code: React.ComponentType & {__RAW__: 
     sdk.openProject(
       {
         files: {
-          'src/Demo.tsx': handleExampleRewrite(code.__RAW__),
+          'src/Demo.tsx': handleExampleRewrite(code.__RAW__!),
           'src/vite-env-d.ts': viteEnvFile,
           'src/App.tsx': appFile,
           'tsconfig.node.json': tsconfigNodeFile,
@@ -172,7 +172,7 @@ export const ExampleCodeBlock = ({code}: {code: React.ComponentType & {__RAW__: 
                     boxSizing: 'border-box',
                     maxWidth: '100%',
                   }}
-                  children={code.__RAW__}
+                  children={code.__RAW__!}
                 />
               </div>
             )}
