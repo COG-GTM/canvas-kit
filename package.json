@@ -155,7 +155,8 @@
     "lerna/npm-packlist": "11.3.2",
     "lerna/minimatch": "^11.0.10",
     "nx/minimatch": "^11.0.10",
-    "@nx/devkit/minimatch": "^11.0.10"
+    "@nx/devkit/minimatch": "^11.0.10",
+    "**/@joshwooding/vite-plugin-react-docgen-typescript/glob": "^14.0.9"
   },
   "dependencies": {
     "jsdom": "^27.1.0"
